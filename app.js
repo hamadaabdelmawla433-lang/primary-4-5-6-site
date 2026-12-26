@@ -118,7 +118,12 @@
       while ((m = re.exec(q))) { var k = m[1]; if (!seen[k]) { seen[k] = 1; n++; } }
       return n < 2 ? 'dialogue' : '';
     }
-    if (t === 'reading_question' || t === 'reading-open' || t === 'reading_open' || t === 'open') return 'passage';
+    if (t === 'reading_question' || t === 'reading-open' || t === 'reading_open' || t === 'open') {
+      var r = String(it.reason || '');
+      var lab = String(it.questionLabel || '');
+      if (/Zeina|القصة|ملخص|الفصل|الحكاية/.test(q + ' ' + r) || /(^|-)Ch\d/.test(lab)) return 'story';
+      return 'passage';
+    }
     return '';
   }
 
@@ -459,7 +464,7 @@
     html += instructionHTML(it, type);
     var miss = ctxMissing(it);
     if (miss) {
-      html += '<div class="ctxmiss">' + (miss === 'dialogue' ? 'نص الحوار في الكتاب' : 'نص القطعة في الكتاب') + (it.page ? (' — صفحة ' + esc(it.page)) : '') + '</div>';
+      html += '<div class="ctxmiss">' + (miss === 'dialogue' ? 'نص الحوار في الكتاب' : miss === 'story' ? 'نص القصة في الكتاب' : 'نص القطعة في الكتاب') + (it.page ? (' — صفحة ' + esc(it.page)) : '') + '</div>';
     }
     var wparts = (type === 'text') ? wordParts(it) : null;
     if (wparts) {
