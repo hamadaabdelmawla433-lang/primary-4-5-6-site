@@ -15,6 +15,14 @@ body.g2{
   --hero1:#f46b8c; --hero2:#ff9f43;
   --brand:#f46b8c; --brand-d:#d9456a;
 }
+body.g3{
+  --k1:#22c55e; --t1:#e7fbee;
+  --k2:#0ea5e9; --t2:#e6f6fe;
+  --k3:#ff9f43; --t3:#fff2e3;
+  --k4:#a78bfa; --t4:#f1ecff;
+  --hero1:#22c55e; --hero2:#84cc16;
+  --brand:#22c55e; --brand-d:#16a34a;
+}
 body.g4{
   --k1:#ff9f43; --t1:#fff2e3;
   --k2:#17c3b2; --t2:#e3faf7;

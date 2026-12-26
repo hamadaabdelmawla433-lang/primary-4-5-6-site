@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أسئلة إنجليزي — ابتدائي</title>
-<meta name="description" content="أسئلة إنجليزي محلولة للمرحلة الابتدائية: أولى وتانية ورابعة وخامسة وسادسة ابتدائي — جاوب وشوف صح ولا غلط مع السبب والترجمة.">
+<meta name="description" content="أسئلة إنجليزي محلولة للمرحلة الابتدائية: من أولى لتالتة ورابعة وخامسة وسادسة ابتدائي — جاوب وشوف صح ولا غلط مع السبب والترجمة.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="أسئلة إنجليزي — ابتدائي">
-<meta property="og:description" content="أسئلة إنجليزي محلولة للمرحلة الابتدائية: أولى وتانية ورابعة وخامسة وسادسة ابتدائي — جاوب وشوف صح ولا غلط مع السبب والترجمة.">
+<meta property="og:description" content="أسئلة إنجليزي محلولة للمرحلة الابتدائية: من أولى لتالتة ورابعة وخامسة وسادسة ابتدائي — جاوب وشوف صح ولا غلط مع السبب والترجمة.">
 <meta name="theme-color" content="#ff9f43">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +53,7 @@ h1{font-family:'Baloo Bhaijaan 2','Cairo',sans-serif;font-weight:800;font-size:c
 <div class="wrap">
 <header class="hero">
 <div class="mascot" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="62" r="50" fill="#fff"/><circle cx="60" cy="62" r="50" fill="none" stroke="#ffd166" stroke-width="6"/><circle cx="45" cy="55" r="7.5" fill="#22355c"/><circle cx="75" cy="55" r="7.5" fill="#22355c"/><circle cx="47.5" cy="52.5" r="2.5" fill="#fff"/><circle cx="77.5" cy="52.5" r="2.5" fill="#fff"/><path d="M42 76q18 16 36 0" stroke="#22355c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="30" cy="70" r="9" fill="#ffb3c1" opacity=".75"/><circle cx="90" cy="70" r="9" fill="#ffb3c1" opacity=".75"/></svg></div>
-<span class="kicker">English · Primary 1 · 2 · 4 · 5 · 6</span>
+<span class="kicker">English · Primary 1 · 2 · 3 · 4 · 5 · 6</span>
 <h1>مراجعة المعاصر — ابتدائي</h1>
 <p class="sub" dir="ltr">El-Moasser · Englisheet · Primary</p>
 <p class="author" dir="ltr">Mr. Hamada Abdelmawla</p>
@@ -71,6 +71,13 @@ h1{font-family:'Baloo Bhaijaan 2','Cairo',sans-serif;font-weight:800;font-size:c
   <div class="cap">2</div>
   <div class="lbl" data-f="gradeAr">تانية ابتدائي</div>
   <div class="bn" dir="ltr" data-f="book">Englisheet — Primary Two</div>
+  <div class="meta"><span class="mchip" data-f="total">—</span><span class="mchip" data-f="sections">—</span></div>
+  <span class="go">ابدأ الحل ←</span>
+</a>
+<a class="book" href="p3.html" data-book="p3" style="--acc:#22c55e">
+  <div class="cap">3</div>
+  <div class="lbl" data-f="gradeAr">ثالثة ابتدائي</div>
+  <div class="bn" dir="ltr" data-f="book">Englisheet — Primary Three</div>
   <div class="meta"><span class="mchip" data-f="total">—</span><span class="mchip" data-f="sections">—</span></div>
   <span class="go">ابدأ الحل ←</span>
 </a>
@@ -101,12 +108,13 @@ h1{font-family:'Baloo Bhaijaan 2','Cairo',sans-serif;font-weight:800;font-size:c
 
 <script src="data-p1.js"></script><script>window.__B1 = window.BOOK;</script>
 <script src="data-p2.js"></script><script>window.__B2 = window.BOOK;</script>
+<script src="data-p3.js"></script><script>window.__B3 = window.BOOK;</script>
 <script src="data-p4.js"></script><script>window.__B4 = window.BOOK;</script>
 <script src="data-p5.js"></script><script>window.__B5 = window.BOOK;</script>
 <script src="data-p6.js"></script><script>window.__B6 = window.BOOK;</script>
 <script>
 (function () {
-  var BOOKS = { p1: window.__B1, p2: window.__B2, p4: window.__B4, p5: window.__B5, p6: window.__B6 };
+  var BOOKS = { p1: window.__B1, p2: window.__B2, p3: window.__B3, p4: window.__B4, p5: window.__B5, p6: window.__B6 };
   function arCount(n, sing, plur) { return (n >= 3 && n <= 10) ? plur : sing; }
   Array.prototype.forEach.call(document.querySelectorAll('a.book'), function (card) {
     var k = card.getAttribute('data-book');
