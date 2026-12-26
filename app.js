@@ -114,7 +114,7 @@
     var t = qtype(it), q = String(it.question || '');
     if (it.passageText) return '';
     if (t === 'dialogue') {
-      var seen = {}, n = 0, re = /([A-Z][A-Za-z.'\u2019]*(?:\s+[A-Z][A-Za-z.'\u2019]*)?)\s*:/g, m;
+      var seen = {}, n = 0, re = /(?:^|[.!?\u2014\n]\s*)([A-Z][A-Za-z.'\u2019]*(?:\s+[A-Za-z.'\u2019]+){0,2})\s*:/g, m;
       while ((m = re.exec(q))) { var k = m[1]; if (!seen[k]) { seen[k] = 1; n++; } }
       return n < 2 ? 'dialogue' : '';
     }
