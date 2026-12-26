@@ -110,6 +110,28 @@
     return h;
   }
 
+  var UND_STOP = /^(means|mean|is|are|was|were|refers?|refer|can|could|has|have|had|in|from|here|there|the|a|an|opposite|same|as|to|of|for|and|or|most|likely|probably|replace|replaced|by|word|phrase|pronoun|expression|verb|noun|adjective|best|describe|describes)$/i;
+  function underTarget(it) {
+    var q = String(it.question || '');
+    if (!/underlin|italic|تحتها خط|المسطر|مظلل|مائل/i.test(q)) return '';
+    var m = /["\u201c\u2018']([A-Za-z][A-Za-z'\- ]{0,20})["\u201d\u2019']/.exec(q);
+    if (m) return m[1].trim();
+    m = /underlined\s+(?:word|phrase|pronoun|expression|verb|noun|adjective)?\s*["'\u2018\u201c]?\s*([A-Za-z][A-Za-z'\- ]{0,30})/i.exec(q);
+    if (!m) return '';
+    var words = m[1].trim().split(/\s+/), out = [];
+    for (var i = 0; i < words.length && i < 3; i++) {
+      if (UND_STOP.test(words[i])) break;
+      out.push(words[i]);
+    }
+    return out.join(' ');
+  }
+  function markUnder(html, target) {
+    if (!target) return html;
+    var t = esc(target).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('(^|[^A-Za-z])(' + t + ')(?![A-Za-z])', 'gi');
+    return html.replace(re, '$1<u class="und">$2</u>');
+  }
+
   function ctxMissing(it) {
     var t = qtype(it), q = String(it.question || '');
     if (it.passageText) return '';
@@ -452,9 +474,11 @@
     html += '<span class="qtag">' + esc(secLabel(st.sec)) + ' · ' + esc(qRef(st.sec, it)) + '</span>';
     if (it.blockTitle) html += '<div class="btitle" dir="ltr">' + esc(it.blockTitle) + '</div>';
 
+    var undT = underTarget(it);
     if (it.passageText) {
-      html += '<details class="passage" open><summary>النص</summary><div class="passage-body en" dir="ltr">' + esc(it.passageText) + '</div></details>';
+      html += '<details class="passage" open><summary>النص</summary><div class="passage-body en" dir="ltr">' + markUnder(esc(it.passageText), undT) + '</div></details>';
     }
+    if (undT) html += '<div class="cue undcue">الكلمة المسطر عليها: <b class="en" dir="ltr">' + esc(undT) + '</b></div>';
     if (it.dialogue) {
       html += dialogueHTML(it);
     }
