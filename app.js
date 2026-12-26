@@ -53,6 +53,75 @@
   }
   function qs(sel, root) { return (root || document).querySelector(sel); }
 
+  /* ---------------- تعليمات وكلمة مطلوبة ---------------- */
+  var INSTR_ANY = /\b(rewrite|correct|punctuate|complete|choose|write|put|change|use|answer|read|match|copy|listen|give|mention|find|describe|name|summari[sz]e|rephrase|reorder|arrange|fill|select|circle|tick|report|express|state|explain|suggest|tell|order)\b/i;
+  var OPEN_TYPES = { paragraph: 1, writing: 1, open: 1, 'reading-open': 1, reading_open: 1, reading_question: 1, reading: 1, short_answer: 1, dialogue: 1 };
+  var TRANSFORM = { punctuate: 1, punctuation: 1, rewrite: 1, rephrase: 1, reorder: 1, correction: 1, correct: 1, error_correction: 1 };
+  var DIR_START = /^\s*(put|rewrite|re-?write|reorder|re-order|arrange|punctuate|correct|complete|choose|write|use|change|order|make|form|build|join|combine|fill|select|match|give|answer|read|listen|copy|describe|mention|find|explain|report)\b/i;
+  function qtype(it) { return String(it.questionType || '').toLowerCase().replace(/\s+/g, '_'); }
+  function wordParts(it) {
+    var q = String(it.question || '').trim();
+    var t = qtype(it);
+    if (OPEN_TYPES[t]) return null;
+    if (/_{2,}/.test(q) || q.indexOf('……') !== -1 || q.indexOf('...') !== -1) return null;
+    if (/[\[\]]/.test(q) || /\([^)]{1,40}\)/.test(q)) return null;
+    if (DIR_START.test(q)) return null;
+    var parts = null;
+    var d = q.split(/\s+[-\u2013\u2014]\s+/);
+    if (d.length >= 3) parts = d;
+    if (!parts) { var sl = q.split(/\s*\/\s*/); if (sl.length >= 3) parts = sl; }
+    if (!parts && (t === 'reorder' || t === 'arrange')) {
+      var d2 = q.split(/\s*[-\u2013\u2014\/]\s*/).filter(Boolean);
+      if (d2.length >= 2) parts = d2;
+    }
+    if (!parts) return null;
+    parts = parts.map(function (x) { return x.trim(); }).filter(Boolean);
+    return parts.length >= 2 ? parts : null;
+  }
+  function cueOf(it) {
+    if (it.cue) return '';
+    var m = /الكلمة المطلوبة\s*:\s*\(?([^)）]+)\)?/.exec(String(it.translation || ''));
+    return m ? m[1].trim() : '';
+  }
+  function instructionLine(it) {
+    var q = String(it.question || '').trim();
+    var t = qtype(it);
+    if (!q) return '';
+    if (it.options && it.options.length) return '';
+    if (OPEN_TYPES[t]) return '';
+    if (/_{2,}/.test(q) || q.indexOf('……') !== -1 || q.indexOf('...') !== -1) return '';
+    if (/[\[\]]/.test(q) || /\([^)]{1,40}\)/.test(q)) return '';
+    if (wordParts(it)) return 'رتّب الكلمات وكوّن جملة صحيحة.';
+    if (INSTR_ANY.test(q)) return '';
+    if (it.blockTitle || it.topic) return '';
+    if (!TRANSFORM[t]) return '';
+    if (t === 'punctuate' || t === 'punctuation') return 'اضبط الحروف الكبيرة وعلامات الترقيم، واكتب الجملة كاملة.';
+    if (t === 'correction' || t === 'correct' || t === 'error_correction') return 'صحّح الكلمة الغلط في الجملة.';
+    if (/^[a-z]/.test(q) || !/[.!?]\s*$/.test(q)) return 'اضبط الحروف الكبيرة وعلامات الترقيم، واكتب الجملة كاملة.';
+    return 'أعد كتابة الجملة بالشكل المطلوب' + ((it.cue || cueOf(it)) ? ' باستخدام الكلمة المطلوبة' : '') + '.';
+  }
+  function instructionHTML(it, type) {
+    if (type !== 'text') return '';
+    var line = instructionLine(it);
+    if (!line) return '';
+    var h = '<div class="qinstr">' + esc(line) + '</div>';
+    var cue = cueOf(it);
+    if (cue) h += '<div class="cue">المطلوب: <b class="en" dir="ltr">' + esc(cue) + '</b></div>';
+    return h;
+  }
+
+  function ctxMissing(it) {
+    var t = qtype(it), q = String(it.question || '');
+    if (it.passageText) return '';
+    if (t === 'dialogue') {
+      var seen = {}, n = 0, re = /([A-Z][A-Za-z.'\u2019]*(?:\s+[A-Z][A-Za-z.'\u2019]*)?)\s*:/g, m;
+      while ((m = re.exec(q))) { var k = m[1]; if (!seen[k]) { seen[k] = 1; n++; } }
+      return n < 2 ? 'dialogue' : '';
+    }
+    if (t === 'reading_question' || t === 'reading-open' || t === 'reading_open' || t === 'open') return 'passage';
+    return '';
+  }
+
   function icon(kind) {
     if (kind === 'check') return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.6l5 5L20 6.4"/></svg>';
     if (kind === 'cross') return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -387,16 +456,30 @@
     if (it.topic && !isWrite) {
       html += '<div class="qtext" style="margin-bottom:8px">' + esc(it.topic) + '</div>';
     }
-    html += '<div class="qtext en" dir="ltr">' + blanks(esc(it.question)) + '</div>';
+    html += instructionHTML(it, type);
+    var miss = ctxMissing(it);
+    if (miss) {
+      html += '<div class="ctxmiss">' + (miss === 'dialogue' ? 'نص الحوار في الكتاب' : 'نص القطعة في الكتاب') + (it.page ? (' — صفحة ' + esc(it.page)) : '') + '</div>';
+    }
+    var wparts = (type === 'text') ? wordParts(it) : null;
+    if (wparts) {
+      html += '<div class="qtext wordlist">';
+      wparts.forEach(function (w) { html += '<span class="wchip en" dir="ltr">' + esc(w) + '</span>'; });
+      html += '</div>';
+    } else {
+      html += '<div class="qtext en" dir="ltr">' + blanks(esc(it.question)) + '</div>';
+    }
 
     if (it.needsReview) {
       html += '<div class="qflag">' + (it.reviewWhy === 'note'
         ? 'محتاج مراجعة المدرس — الإجابة مبنية على قراءة غير مؤكدة في الكتاب'
         : 'محتاج مراجعة المدرس — الإجابة محتاجة تأكيد') + '</div>';
     }
-    if (it.wordBox && it.wordBox.length && typeof it.wordBox.forEach === 'function') {
+    var wb = it.wordBox;
+    if (typeof wb === 'string') wb = wb.split(/\s*[-\u2013\u2014\/]\s*|\s*,\s*/).filter(Boolean);
+    if (wb && wb.length && typeof wb.forEach === 'function') {
       html += '<div class="wordbox" id="wbox"><span class="wbl">اختار من الصندوق:</span>';
-      it.wordBox.forEach(function (w) { html += '<button type="button" class="wchip en" dir="ltr" data-w="' + esc(w) + '">' + esc(w) + '</button>'; });
+      wb.forEach(function (w) { html += '<button type="button" class="wchip en" dir="ltr" data-w="' + esc(w) + '">' + esc(w) + '</button>'; });
       html += '</div>';
     }
     if (it.keywords && it.keywords.length) {
