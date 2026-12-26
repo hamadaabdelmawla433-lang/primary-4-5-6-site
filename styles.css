@@ -335,3 +335,4 @@ details.ctx .ctx-body{margin-top:8px;font-size:14px;color:var(--ink2);line-heigh
 .qtext.wordlist{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:4px}
 .qtext.wordlist .wchip{font-size:15px;padding:6px 12px}
 .ctxmiss{margin:2px 0 10px;font-size:13px;font-weight:700;color:#8a5a00;background:#fff6e5;border:1px solid #ffd9a0;border-radius:12px;padding:8px 12px;line-height:1.7}
+.passage-body u.und,.passage-body .und{text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:3px;background:#fff2b8;padding:0 2px;border-radius:4px;font-weight:700}
