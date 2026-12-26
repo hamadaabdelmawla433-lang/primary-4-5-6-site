@@ -73,6 +73,41 @@
   function loose(s) {
     return norm(s).replace(/['\-]/g, '').replace(/\s+/g, ' ');
   }
+  var NUM_WORDS = { 0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty' };
+  /* أشكال إجابة بديلة مقبولة لنفس السؤال (مش تساهل زيادة) */
+  function extraForms(it) {
+    var out = [];
+    var t = String(it.questionType || '').toLowerCase();
+    var q = String(it.question || '');
+    var a = String(it.answer || '');
+    var at = String(it.answerText || '');
+    if (!a && !at) return out;
+    /* correction: الكلمة لوحدها أو الجملة كاملة بعد ملء الفراغ وشيل الكلمة بين قوسين */
+    if (t === 'correction') {
+      var filled = q.replace(/_{2,}/g, ' ' + a + ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (filled && filled !== q) out.push(filled);
+      if (at && at !== a) out.push(at);
+    }
+    /* عدّ: الرقم أو كلمته */
+    if (/^\d{1,2}$/.test(a) && NUM_WORDS[Number(a)]) out.push(NUM_WORDS[Number(a)]);
+    /* حرف ناقص: الحرف لوحده أو الكلمة كاملة (سؤال فيه شرطة واحدة بس) */
+    if (/^[^_]*_[^_]*$/.test(q) && a) {
+      var pre = q.indexOf('_'), post = q.length - pre - 1;
+      if (pre + post < a.length) {
+        var letter = a.slice(pre, a.length - post);
+        if (letter && letter.length <= 2) out.push(letter);
+      }
+    }
+    return out;
+  }
+  function answerMatches(it, typed) {
+    if (isCorrectTyped(typed, it.answer || it.answerText)) return true;
+    var alts = extraForms(it);
+    for (var i = 0; i < alts.length; i++) {
+      if (alts[i] && isCorrectTyped(typed, alts[i])) return true;
+    }
+    return false;
+  }
   function isCorrectTyped(input, answer) {
     var a = norm(answer), b = norm(input);
     if (!b) return false;
@@ -498,7 +533,7 @@
       document.getElementById('ans').focus();
       return;
     }
-    var ok = isCorrectTyped(typed, it.answer || it.answerText);
+    var ok = answerMatches(it, typed);
     st.picks[st.i] = typed;
     st.answers[st.i] = ok ? 'correct' : 'wrong';
     var inp = document.getElementById('ans');
