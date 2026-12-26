@@ -111,11 +111,14 @@
   }
 
   var UND_STOP = /^(means|mean|is|are|was|were|refers?|refer|can|could|has|have|had|in|from|here|there|the|a|an|opposite|same|as|to|of|for|and|or|most|likely|probably|replace|replaced|by|word|phrase|pronoun|expression|verb|noun|adjective|best|describe|describes)$/i;
+  function cleanTgt(w) {
+    return String(w || '').replace(/^[\s'"\u2018\u2019\u201c\u201d]+|[\s'"\u2018\u2019\u201c\u201d]+$/g, '').trim();
+  }
   function underTarget(it) {
     var q = String(it.question || '');
     if (!/underlin|italic|تحتها خط|المسطر|مظلل|مائل/i.test(q)) return '';
     var m = /["\u201c\u2018']([A-Za-z][A-Za-z'\- ]{0,20})["\u201d\u2019']/.exec(q);
-    if (m) return m[1].trim();
+    if (m) return cleanTgt(m[1]);
     m = /underlined\s+(?:word|phrase|pronoun|expression|verb|noun|adjective)?\s*["'\u2018\u201c]?\s*([A-Za-z][A-Za-z'\- ]{0,30})/i.exec(q);
     if (!m) return '';
     var words = m[1].trim().split(/\s+/), out = [];
@@ -123,7 +126,7 @@
       if (UND_STOP.test(words[i])) break;
       out.push(words[i]);
     }
-    return out.join(' ');
+    return cleanTgt(out.join(' '));
   }
   function markUnder(html, target) {
     if (!target) return html;
