@@ -1,4 +1,12 @@
 /* ألوان كل صف — ابتدائي */
+body.g1{
+  --k1:#4f9dff; --t1:#eaf3ff;
+  --k2:#17c3b2; --t2:#e3faf7;
+  --k3:#ff9f43; --t3:#fff2e3;
+  --k4:#f46b8c; --t4:#ffe9ef;
+  --hero1:#4f9dff; --hero2:#17c3b2;
+  --brand:#4f9dff; --brand-d:#2f7fe0;
+}
 body.g2{
   --k1:#f46b8c; --t1:#ffe9ef;
   --k2:#ff9f43; --t2:#fff2e3;

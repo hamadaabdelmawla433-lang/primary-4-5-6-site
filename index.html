@@ -60,6 +60,13 @@ h1{font-family:'Baloo Bhaijaan 2','Cairo',sans-serif;font-weight:800;font-size:c
 </header>
 <div class="hint"><span class="dot">i</span><span>اختار صفّك، وجاوب سؤال سؤال: أول ما تجاوب هتعرف <b>صح ولا غلط</b>، وتشوف <b>الإجابة الصح والسبب والترجمة</b>، وفي الآخر نتيجتك.</span></div>
 <div class="books">
+<a class="book" href="p1.html" data-book="p1" style="--acc:#4f9dff">
+  <div class="cap">1</div>
+  <div class="lbl" data-f="gradeAr">أولى ابتدائي</div>
+  <div class="bn" dir="ltr" data-f="book">El-Moasser Final Revision — Primary 1</div>
+  <div class="meta"><span class="mchip" data-f="total">—</span><span class="mchip" data-f="sections">—</span></div>
+  <span class="go">ابدأ الحل ←</span>
+</a>
 <a class="book" href="p2.html" data-book="p2" style="--acc:#f46b8c">
   <div class="cap">2</div>
   <div class="lbl" data-f="gradeAr">تانية ابتدائي</div>
@@ -92,13 +99,14 @@ h1{font-family:'Baloo Bhaijaan 2','Cairo',sans-serif;font-weight:800;font-size:c
 <div class="foot">مراجعة المعاصر — إنجليزي ابتدائي · <span dir="ltr">Mr. Hamada Abdelmawla</span></div>
 </div>
 
+<script src="data-p1.js"></script><script>window.__B1 = window.BOOK;</script>
 <script src="data-p2.js"></script><script>window.__B2 = window.BOOK;</script>
 <script src="data-p4.js"></script><script>window.__B4 = window.BOOK;</script>
 <script src="data-p5.js"></script><script>window.__B5 = window.BOOK;</script>
 <script src="data-p6.js"></script><script>window.__B6 = window.BOOK;</script>
 <script>
 (function () {
-  var BOOKS = { p2: window.__B2, p4: window.__B4, p5: window.__B5, p6: window.__B6 };
+  var BOOKS = { p1: window.__B1, p2: window.__B2, p4: window.__B4, p5: window.__B5, p6: window.__B6 };
   function arCount(n, sing, plur) { return (n >= 3 && n <= 10) ? plur : sing; }
   Array.prototype.forEach.call(document.querySelectorAll('a.book'), function (card) {
     var k = card.getAttribute('data-book');
