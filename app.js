@@ -105,11 +105,9 @@
   var SEC_NOS = Object.keys(SECTIONS).map(Number).sort(function (a, b) { return a - b; });
 
   var WRITE_TYPES = { paragraph: 1, writing: 1 };
-  var REVEAL_TYPES = { rewrite: 1, punctuation: 1, punctuate: 1, correction: 1 };
   function itemType(it) {
     var t = String(it.questionType || '').toLowerCase();
     if (WRITE_TYPES[t]) return 'write';
-    if (REVEAL_TYPES[t]) return 'reveal';
     if (it.options && it.options.length) return 'mcq';
     return 'text';
   }
@@ -319,8 +317,7 @@
   function scoreNow() {
     var c = 0, t = 0;
     st.items.forEach(function (it, idx) {
-      var ty = itemType(it);
-      if (ty === 'write' || ty === 'reveal') return;
+      if (itemType(it) === 'write') return;
       t++;
       if (st.answers[idx] === 'correct') c++;
     });
@@ -333,7 +330,6 @@
     var n = st.items.length;
     var answered = st.answers[st.i];
     var isWrite = type === 'write';
-    var isReveal = type === 'reveal';
     var html = '';
 
     html += '<div class="crumbs"><a href="#/">الرئيسية</a> <span>›</span> <a href="#/s/' + st.sec + '">' + esc(secLabel(st.sec)) + '</a> <span>›</span> <span>سؤال ' + (st.i + 1) + '</span></div>';
@@ -392,11 +388,7 @@
       html += '<textarea id="ans" placeholder="Write your paragraph here..."></textarea>';
       html += '<div class="row"><span class="wc" id="wc">0 كلمة</span>';
       html += '<button class="btn btn-brand" id="checkBtn" type="button">شوف النموذج</button></div>';
-      html += '</div>';
-    } else if (isReveal) {
-      html += '<div class="qcard answerbox" style="margin-top:0">';
-      html += '<div class="row"><button class="btn btn-brand" id="checkBtn" type="button">شوف الإجابة</button>';
-      html += '<span class="wc">حاول في دماغك أو على الورق، وبعدين شوف الإجابة</span></div>';
+      html += '<div class="amsg" id="ansMsg" hidden>اكتب إجابتك الأول</div>';
       html += '</div>';
     } else {
       html += '<div class="qcard answerbox" style="margin-top:0">';
@@ -404,6 +396,7 @@
       html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer...">';
       html += '<div class="row"><button class="btn btn-brand" id="checkBtn" type="button">تحقّق من الإجابة</button>';
       html += '<span class="wc">مش لازم تكتب النقطة في الآخر</span></div>';
+      html += '<div class="amsg" id="ansMsg" hidden>اكتب إجابتك الأول</div>';
       html += '</div>';
     }
 
@@ -450,14 +443,18 @@
       });
       btn.addEventListener('click', function () { answerText(it, input.value); });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); answerText(it, input.value); } });
+      input.addEventListener('input', function () {
+        var msg = document.getElementById('ansMsg');
+        if (msg) msg.hidden = true;
+      });
       input.focus();
-    } else if (type === 'reveal') {
-      document.getElementById('checkBtn').addEventListener('click', function () { answerReveal(it); });
     } else {
       var wbtn = document.getElementById('checkBtn');
       var ta = document.getElementById('ans');
       var wc = document.getElementById('wc');
       ta.addEventListener('input', function () {
+        var msg = document.getElementById('ansMsg');
+        if (msg) msg.hidden = true;
         var w = ta.value.trim().split(/\s+/).filter(Boolean).length;
         wc.textContent = w + ' كلمة';
       });
@@ -496,6 +493,8 @@
     if (st.answers[st.i]) return;
     var typed = String(value || '').trim();
     if (!typed) {
+      var msg = document.getElementById('ansMsg');
+      if (msg) msg.hidden = false;
       document.getElementById('ans').focus();
       return;
     }
@@ -515,22 +514,19 @@
 
   function answerWrite(it, value) {
     var typed = String(value || '').trim();
-    var w = typed ? typed.split(/\s+/).filter(Boolean).length : 0;
+    if (!typed) {
+      var msg = document.getElementById('ansMsg');
+      if (msg) msg.hidden = false;
+      document.getElementById('ans').focus();
+      return;
+    }
+    var w = typed.split(/\s+/).filter(Boolean).length;
     st.picks[st.i] = typed;
     st.answers[st.i] = 'seen';
     var ta = document.getElementById('ans');
     ta.readOnly = true;
     document.getElementById('checkBtn').disabled = true;
     showFeedback(it, 'info', 'ده النموذج المقترح للموضوع' + (w ? ' — انت كتبت ' + w + ' كلمة' : ''), typed);
-    showNext();
-  }
-
-  function answerReveal(it) {
-    if (st.answers[st.i]) return;
-    st.answers[st.i] = 'seen';
-    var b = document.getElementById('checkBtn');
-    if (b) b.disabled = true;
-    showFeedback(it, 'reveal', 'الإجابة النموذجية');
     showNext();
   }
 
@@ -609,10 +605,6 @@
       inp.readOnly = true;
       document.getElementById('checkBtn').disabled = true;
       showFeedback(it, status === 'correct' ? 'ok' : 'bad', status === 'correct' ? 'صح! إجابتك مطابقة للنموذج' : 'إجابتك مش مطابقة للنموذج', pick);
-    } else if (type === 'reveal') {
-      var rb = document.getElementById('checkBtn');
-      if (rb) rb.disabled = true;
-      showFeedback(it, 'reveal', 'الإجابة النموذجية');
     } else {
       var ta = document.getElementById('ans');
       ta.value = pick || '';
@@ -655,8 +647,8 @@
     html += '<div class="ring" style="--p:' + pct + '"><div><span class="rv">' + sc.c + '/' + sc.t + '</span><span class="rl">' + pct + '%</span></div></div>';
     html += '<h2>' + esc(msg) + '</h2>';
     html += '<p>' + esc(secLabel(st.sec)) + ' · ' + n + pl(n) + '</p>';
-    if (st.items.some(function (it) { var ty = itemType(it); return ty === 'write' || ty === 'reveal'; })) {
-      html += '<p class="note-unscored">أسئلة الكتابة والتصحيح بتتقارن بالنموذج ومش داخلة في الدرجة.</p>';
+    if (st.items.some(function (it) { return itemType(it) === 'write'; })) {
+      html += '<p class="note-unscored">أسئلة الكتابة بتتقارن بالنموذج ومش داخلة في الدرجة.</p>';
     }
     if (videoOf(st.sec)) html += '<div class="vtop" style="justify-content:center"><a class="vbtn" href="' + videoUrl(st.sec) + '" target="_blank" rel="noopener">' + ytIcon() + ' شوف شرح الامتحان على يوتيوب</a></div>';
 
