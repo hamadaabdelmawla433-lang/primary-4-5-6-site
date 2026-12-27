@@ -226,6 +226,21 @@
       if (!it.answerLetter) it.answerLetter = /^t/i.test(String(it.answer || '')) ? 'T' : 'F';
     }
   });
+  /* أولى ابتدائي: أسئلة الاستماع اللي ملهاش نص استماع بتتشال، وأسئلة الصور بيطلع فوقها تنبيه الصفحة */
+  if (String(BOOK.grade) === 'Primary 1') {
+    ITEMS = BOOK.items = ITEMS.filter(function (it) {
+      return !/^\s*1\.\s*Listen/.test(String((it && it.blockTitle) || ''));
+    });
+    ITEMS.forEach(function (it) {
+      if (/^\s*(2\.\s*Match the picture|3\.\s*Put|4\.\s*Count and write)/.test(String((it && it.blockTitle) || ''))) it.imgNote = true;
+    });
+    if (BOOK.counts) {
+      var bs = {};
+      ITEMS.forEach(function (it) { bs[it.section] = (bs[it.section] || 0) + 1; });
+      BOOK.counts.total = ITEMS.length;
+      BOOK.counts.bySection = bs;
+    }
+  }
   var SECTIONS = {};
   ITEMS.forEach(function (it) {
     var s = it.section;
