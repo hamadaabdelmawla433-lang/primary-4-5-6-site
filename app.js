@@ -128,11 +128,16 @@
     }
     return cleanTgt(out.join(' '));
   }
-  function markUnder(html, target) {
+  function markUnder(html, target, firstOnly) {
     if (!target) return html;
     var t = esc(target).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     var re = new RegExp('(^|[^A-Za-z])(' + t + ')(?![A-Za-z])', 'gi');
-    return html.replace(re, '$1<u class="und">$2</u>');
+    var done = false;
+    return html.replace(re, function (all, pre, word) {
+      if (firstOnly && done) return all;
+      done = true;
+      return pre + '<u class="und">' + word + '</u>';
+    });
   }
 
   function ctxMissing(it) {
@@ -494,7 +499,7 @@
 
     var undT = underTarget(it);
     if (it.passageText) {
-      html += '<details class="passage" open><summary>النص</summary><div class="passage-body en" dir="ltr">' + markUnder(esc(it.passageText), undT) + '</div></details>';
+      html += '<details class="passage" open><summary>النص</summary><div class="passage-body en" dir="ltr">' + markUnder(esc(it.passageText), undT, true) + '</div></details>';
     }
     if (undT) html += '<div class="cue undcue">الكلمة المسطر عليها: <b class="en" dir="ltr">' + esc(undT) + '</b></div>';
     if (it.dialogue) {
