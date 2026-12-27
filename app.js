@@ -489,6 +489,9 @@
       html += '<div class="qtext" style="margin-bottom:8px">' + esc(it.topic) + '</div>';
     }
     html += instructionHTML(it, type);
+    if (it.imgNote) {
+      html += '<div class="ctxmiss">الصورة في الكتاب' + (it.page ? (' — صفحة ' + esc(it.page)) : '') + '</div>';
+    }
     var miss = ctxMissing(it);
     if (miss) {
       html += '<div class="ctxmiss">' + (miss === 'dialogue' ? 'نص الحوار في الكتاب' : miss === 'story' ? 'نص القصة في الكتاب' : 'نص القطعة في الكتاب') + (it.page ? (' — صفحة ' + esc(it.page)) : '') + '</div>';
